@@ -1,0 +1,4 @@
+warp-lang>=1.10.0
+meshoptimizer>=0.2.30a0
+xatlas>=0.0.10
+opencv-python-headless

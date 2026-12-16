@@ -1,0 +1,496 @@
+{
+ "1": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "example.png"
+  },
+  "_meta": {
+   "title": "LoadImage"
+  }
+ },
+ "2": {
+  "class_type": "ImageCropToMask",
+  "inputs": {
+   "images": [
+    "1",
+    0
+   ],
+   "masks": [
+    "1",
+    1
+   ],
+   "width": 1024,
+   "height": 1024,
+   "pad_factor": 1.0,
+   "grow_mask": 0,
+   "background": "#000000"
+  },
+  "_meta": {
+   "title": "ImageCropToMask"
+  }
+ },
+ "3": {
+  "class_type": "CLIPVisionLoader",
+  "inputs": {
+   "clip_name": "dino_v3_vit_l.safetensors"
+  },
+  "_meta": {
+   "title": "CLIPVisionLoader"
+  }
+ },
+ "5": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "trellis_2_turbo_bf16.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "UNETLoader"
+  }
+ },
+ "6": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "trellis_2_shape_vae_bf16.safetensors"
+  },
+  "_meta": {
+   "title": "VAELoader"
+  }
+ },
+ "7": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "trellis_2_texture_vae_bf16.safetensors"
+  },
+  "_meta": {
+   "title": "VAELoader"
+  }
+ },
+ "4": {
+  "class_type": "Trellis2Conditioning",
+  "inputs": {
+   "clip_vision_model": [
+    "3",
+    0
+   ],
+   "image": [
+    "2",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Trellis2Conditioning"
+  }
+ },
+ "10": {
+  "class_type": "CFGOverride",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "cfg": 1.0,
+   "start_percent": 0.667,
+   "end_percent": 1.0
+  },
+  "_meta": {
+   "title": "CFGOverride"
+  }
+ },
+ "11": {
+  "class_type": "RescaleCFG",
+  "inputs": {
+   "model": [
+    "10",
+    0
+   ],
+   "multiplier": 0.7
+  },
+  "_meta": {
+   "title": "RescaleCFG"
+  }
+ },
+ "12": {
+  "class_type": "ModelSamplingSD3",
+  "inputs": {
+   "model": [
+    "11",
+    0
+   ],
+   "shift": 5.0
+  },
+  "_meta": {
+   "title": "ModelSamplingSD3"
+  }
+ },
+ "20": {
+  "class_type": "EmptyTrellis2LatentStructure",
+  "inputs": {
+   "batch_size": 1
+  },
+  "_meta": {
+   "title": "EmptyTrellis2LatentStructure"
+  }
+ },
+ "21": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "12",
+    0
+   ],
+   "seed": 42,
+   "steps": 12,
+   "cfg": 7.5,
+   "sampler_name": "euler",
+   "scheduler": "normal",
+   "positive": [
+    "4",
+    0
+   ],
+   "negative": [
+    "4",
+    1
+   ],
+   "latent_image": [
+    "20",
+    0
+   ],
+   "denoise": 1.0
+  },
+  "_meta": {
+   "title": "KSampler"
+  }
+ },
+ "22": {
+  "class_type": "VaeDecodeStructureTrellis2",
+  "inputs": {
+   "samples": [
+    "21",
+    0
+   ],
+   "vae": [
+    "6",
+    0
+   ],
+   "resolution": "32"
+  },
+  "_meta": {
+   "title": "VaeDecodeStructureTrellis2"
+  }
+ },
+ "23": {
+  "class_type": "Trellis2ShapeStage",
+  "inputs": {
+   "positive": [
+    "4",
+    0
+   ],
+   "negative": [
+    "4",
+    1
+   ],
+   "voxel": [
+    "22",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Trellis2ShapeStage"
+  }
+ },
+ "24": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "seed": 42,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "normal",
+   "positive": [
+    "23",
+    0
+   ],
+   "negative": [
+    "23",
+    1
+   ],
+   "latent_image": [
+    "23",
+    2
+   ],
+   "denoise": 1.0
+  },
+  "_meta": {
+   "title": "KSampler"
+  }
+ },
+ "25": {
+  "class_type": "Trellis2UpsampleStage",
+  "inputs": {
+   "positive": [
+    "23",
+    0
+   ],
+   "negative": [
+    "23",
+    1
+   ],
+   "shape_latent": [
+    "24",
+    0
+   ],
+   "vae": [
+    "6",
+    0
+   ],
+   "target_resolution": 1024
+  },
+  "_meta": {
+   "title": "Trellis2UpsampleStage"
+  }
+ },
+ "26": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "seed": 42,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "positive": [
+    "25",
+    0
+   ],
+   "negative": [
+    "25",
+    1
+   ],
+   "latent_image": [
+    "25",
+    2
+   ],
+   "denoise": 1.0
+  },
+  "_meta": {
+   "title": "KSampler"
+  }
+ },
+ "27": {
+  "class_type": "VaeDecodeShapeTrellis",
+  "inputs": {
+   "samples": [
+    "26",
+    0
+   ],
+   "vae": [
+    "6",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VaeDecodeShapeTrellis"
+  }
+ },
+ "28": {
+  "class_type": "Trellis2TextureStage",
+  "inputs": {
+   "positive": [
+    "25",
+    0
+   ],
+   "negative": [
+    "25",
+    1
+   ],
+   "shape_latent": [
+    "26",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Trellis2TextureStage"
+  }
+ },
+ "29": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "seed": 43,
+   "steps": 12,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "normal",
+   "positive": [
+    "28",
+    0
+   ],
+   "negative": [
+    "28",
+    1
+   ],
+   "latent_image": [
+    "28",
+    2
+   ],
+   "denoise": 1.0
+  },
+  "_meta": {
+   "title": "KSampler"
+  }
+ },
+ "30": {
+  "class_type": "VaeDecodeTextureTrellis",
+  "inputs": {
+   "samples": [
+    "29",
+    0
+   ],
+   "vae": [
+    "7",
+    0
+   ],
+   "shape_subdivides": [
+    "27",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "VaeDecodeTextureTrellis"
+  }
+ },
+ "41": {
+  "class_type": "RemeshMesh",
+  "inputs": {
+   "mesh": [
+    "27",
+    0
+   ],
+   "resolution": 768,
+   "sign_mode": "solid",
+   "sign_mode.fill": 20.0,
+   "sign_mode.qef": false,
+   "band": 1.0,
+   "project_back": 0.0,
+   "fix_poles": false,
+   "smooth_iters": 20,
+   "drop_small_components": 0.01,
+   "precluster_max_verts": 20000000
+  },
+  "_meta": {
+   "title": "RemeshMesh"
+  }
+ },
+ "42": {
+  "class_type": "DecimateMesh",
+  "inputs": {
+   "mesh": [
+    "41",
+    0
+   ],
+   "target_face_count": 700000,
+   "placement_mode": "midpoint"
+  },
+  "_meta": {
+   "title": "DecimateMesh"
+  }
+ },
+ "43": {
+  "class_type": "MeshSmoothNormals",
+  "inputs": {
+   "mesh": [
+    "42",
+    0
+   ],
+   "crease_angle": 180.0
+  },
+  "_meta": {
+   "title": "MeshSmoothNormals"
+  }
+ },
+ "44": {
+  "class_type": "UnwrapMesh",
+  "inputs": {
+   "mesh": [
+    "43",
+    0
+   ],
+   "segmenter": "pec",
+   "resolution": 2048,
+   "padding": 1,
+   "weld_distance": 0.0002
+  },
+  "_meta": {
+   "title": "UnwrapMesh"
+  }
+ },
+ "45": {
+  "class_type": "BakeTextureFromVoxel",
+  "inputs": {
+   "mesh": [
+    "44",
+    0
+   ],
+   "voxel_colors": [
+    "30",
+    0
+   ],
+   "texture_size": 2048,
+   "reference_mesh": [
+    "27",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "BakeTextureFromVoxel"
+  }
+ },
+ "46": {
+  "class_type": "ApplyTextureToMesh",
+  "inputs": {
+   "mesh": [
+    "44",
+    0
+   ],
+   "base_color": [
+    "45",
+    0
+   ],
+   "metallic": [
+    "45",
+    1
+   ],
+   "roughness": [
+    "45",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "ApplyTextureToMesh"
+  }
+ },
+ "47": {
+  "class_type": "SaveGLB",
+  "inputs": {
+   "mesh": [
+    "46",
+    0
+   ],
+   "filename_prefix": "3d/trellis2_turbo_stock"
+  },
+  "_meta": {
+   "title": "SaveGLB"
+  }
+ }
+}

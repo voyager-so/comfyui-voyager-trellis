@@ -1,0 +1,27 @@
+[project]
+name = "comfyui-voyager-trellis"
+description = "TRELLIS.2-Turbo for ComfyUI: 10 fast variations from one image, refine the pick into a textured GLB, and a fast drop-in GLB export. Built on ComfyUI's native TRELLIS.2 nodes."
+version = "0.1.0"
+license = { file = "LICENSE" }
+readme = "README.md"
+requires-python = ">=3.10"
+# Fast export (vendored turbo_export). All optional at runtime: without them the pack falls back to the native export.
+dependencies = [
+    "warp-lang>=1.10.0",
+    "meshoptimizer>=0.2.30a0",
+    "xatlas>=0.0.10",
+    "opencv-python-headless",
+]
+
+[project.urls]
+Repository = "https://github.com/voyager-so/comfyui-voyager-trellis"
+Documentation = "https://huggingface.co/voyager-so/TRELLIS.2-Turbo"
+"Bug Tracker" = "https://github.com/voyager-so/comfyui-voyager-trellis/issues"
+
+[tool.comfy]
+PublisherId = "voyager"
+DisplayName = "Voyager TRELLIS.2 Turbo"
+Icon = ""
+# native TRELLIS.2 nodes + the internals we call (comfy_extras.nodes_trellis2); tested on v0.45.5 (03d670be)
+requires-comfyui = ">=0.45.5"
+includes = ["_vendor", "workflows"]

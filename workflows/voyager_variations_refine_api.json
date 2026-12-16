@@ -1,0 +1,156 @@
+{
+ "1": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "example.png"
+  },
+  "_meta": {
+   "title": "LoadImage"
+  }
+ },
+ "2": {
+  "class_type": "ImageCropToMask",
+  "inputs": {
+   "images": [
+    "1",
+    0
+   ],
+   "masks": [
+    "1",
+    1
+   ],
+   "width": 1024,
+   "height": 1024,
+   "pad_factor": 1.0,
+   "grow_mask": 0,
+   "background": "#000000"
+  },
+  "_meta": {
+   "title": "ImageCropToMask"
+  }
+ },
+ "3": {
+  "class_type": "CLIPVisionLoader",
+  "inputs": {
+   "clip_name": "dino_v3_vit_l.safetensors"
+  },
+  "_meta": {
+   "title": "CLIPVisionLoader"
+  }
+ },
+ "5": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "trellis_2_turbo_bf16.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "UNETLoader"
+  }
+ },
+ "6": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "trellis_2_shape_vae_bf16.safetensors"
+  },
+  "_meta": {
+   "title": "VAELoader"
+  }
+ },
+ "7": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "trellis_2_texture_vae_bf16.safetensors"
+  },
+  "_meta": {
+   "title": "VAELoader"
+  }
+ },
+ "60": {
+  "class_type": "VoyagerTrellisVariations",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "clip_vision": [
+    "3",
+    0
+   ],
+   "shape_vae": [
+    "6",
+    0
+   ],
+   "texture_vae": [
+    "7",
+    0
+   ],
+   "image": [
+    "2",
+    0
+   ],
+   "n": 10,
+   "seed": 0,
+   "preview": "shape",
+   "ss_steps": 12,
+   "shape_steps": 4,
+   "tex_steps": 12,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "normal",
+   "preview_size": 256,
+   "ss_cfg": 7.5
+  },
+  "_meta": {
+   "title": "VoyagerTrellisVariations"
+  }
+ },
+ "61": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "60",
+    2
+   ],
+   "filename_prefix": "voyager_trellis/variations"
+  },
+  "_meta": {
+   "title": "SaveImage"
+  }
+ },
+ "62": {
+  "class_type": "VoyagerTrellisRefine",
+  "inputs": {
+   "model": [
+    "5",
+    0
+   ],
+   "shape_vae": [
+    "6",
+    0
+   ],
+   "texture_vae": [
+    "7",
+    0
+   ],
+   "variations": [
+    "60",
+    0
+   ],
+   "index": 0,
+   "resolution": "1024",
+   "hr_steps": 4,
+   "tex_steps": 12,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "normal",
+   "target_tris": 50000,
+   "tex_size": 2048,
+   "export_backend": "auto",
+   "filename_prefix": "3d/voyager_trellis"
+  },
+  "_meta": {
+   "title": "VoyagerTrellisRefine"
+  }
+ }
+}
