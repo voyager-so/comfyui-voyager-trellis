@@ -94,7 +94,7 @@ def wf_fast_export(image="example.png", seed=42):
     g = G()
     _front(g, image)
     mesh, vox = stock_sampling(g, seed)
-    g.n(50, "VoyagerFastExport", mesh=mesh, voxel_colors=vox, mode="full", target_tris=50000, tex_size=2048,
+    g.n(50, "VoyagerFastExport", mesh=mesh, voxel_colors=vox, mode="full", target_tris=700000, tex_size=2048,
         backend="auto", filename_prefix="3d/trellis2_turbo_fastexport")
     return g.p
 
@@ -109,7 +109,7 @@ def wf_variations_refine(image="example.png", seed=0, n=10, index=0, preview="sh
     g.n(61, "SaveImage", images=g.o(60, 2), filename_prefix="voyager_trellis/variations")
     g.n(62, "VoyagerTrellisRefine", model=g.o(5, 0), shape_vae=g.o(6, 0), texture_vae=g.o(7, 0),
         variations=g.o(60, 0), index=index, resolution="1024", hr_steps=4, tex_steps=12, cfg=1.0,
-        sampler_name="euler", scheduler="normal", target_tris=50000, tex_size=2048, export_backend="auto",
+        sampler_name="euler", scheduler="normal", target_tris=700000, tex_size=2048, export_backend="auto",
         filename_prefix="3d/voyager_trellis")
     return g.p
 

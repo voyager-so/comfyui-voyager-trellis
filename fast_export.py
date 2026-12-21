@@ -95,7 +95,7 @@ def _native_chain(v, f, coords, feats, res, target_tris, tex_size):
     return mesh_item_to_glb_bytes(m, 0)
 
 
-def export_item(v, f, coords, feats, res, path, mode="full", target_tris=50000, tex_size=2048, backend="auto"):
+def export_item(v, f, coords, feats, res, path, mode="full", target_tris=700000, tex_size=2048, backend="auto"):
     """Export one item to `path`. Returns a dict with the backend used and seconds."""
     t0 = time.perf_counter()
     used = None

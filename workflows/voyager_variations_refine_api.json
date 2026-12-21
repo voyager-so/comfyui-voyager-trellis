@@ -144,7 +144,7 @@
    "cfg": 1.0,
    "sampler_name": "euler",
    "scheduler": "normal",
-   "target_tris": 50000,
+   "target_tris": 700000,
    "tex_size": 2048,
    "export_backend": "auto",
    "filename_prefix": "3d/voyager_trellis"

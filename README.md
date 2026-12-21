@@ -4,6 +4,12 @@ Generate ten 3D previews from one image, refine your pick into a textured GLB, o
 
 Get the [TRELLIS.2-Turbo weights](https://huggingface.co/voyager-so/TRELLIS.2-Turbo) or try the hosted version at [Voyager](https://voyager.so).
 
+## Triangle budget
+
+Textured GLBs target **700,000 triangles** with 2048² textures. The final count depends on the mesh.
+Set `target_tris` to `50000` in Refine or Fast Export for a faster, low-poly preview.
+Smooth surfaces can look faceted at this setting.
+
 ## Install
 
 ```bash
